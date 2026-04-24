@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TitaniumThumbs — Rengas & Vanne Laskin</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0e;
+    --surface: #161616;
+    --border: #2a2a2a;
+    --accent: #d4f03c;
+    --accent-dim: #9aad2a;
+    --text: #f0f0f0;
+    --muted: #f0f0f0;
+    --tab-active-mtb: #d4f03c;
+    --tab-active-road: #3cd4f0;
+    --tab-active-rim: #f0843c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 16px 80px;
+  }
+
+  /* ── Header ── */
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.8rem, 8vw, 5.5rem);
+    letter-spacing: 0.04em;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  header p {
+    font-size: 1rem;
+    color: var(--muted);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  .header-desc {
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    text-transform: none;
+    color: var(--muted);
+    margin-top: 10px;
+    max-width: 400px;
+    line-height: 1.6;
+  }
+
+  /* ── Card ── */
+  .card {
+    width: 100%;
+    max-width: 540px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tab-btn {
+    background: none;
+    border: none;
+    padding: 18px 8px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.2s, background 0.2s;
+    border-bottom: 3px solid transparent;
+    position: relative;
+    top: 1px;
+  }
+
+  .tab-btn:hover { color: var(--text); }
+
+  .tab-btn.active-mtb  { color: var(--tab-active-mtb);  border-color: var(--tab-active-mtb); }
+  .tab-btn.active-road { color: var(--tab-active-road); border-color: var(--tab-active-road); }
+  .tab-btn.active-rim  { color: var(--tab-active-rim);  border-color: var(--tab-active-rim); }
+
+  /* ── Panel ── */
+  .panel { display: none; padding: 32px 28px 28px; }
+  .panel.visible { display: block; }
+
+  /* ── Input row ── */
+  .input-group {
+    margin-bottom: 28px;
+  }
+
+  .input-group label {
+    display: block;
+    font-size: 0.9rem;
+  }
+
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    border: 1px solid var(--border);
+  }
+
+  .input-row input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 1.4rem;
+    padding: 12px 14px;
+    width: 0;
+  }
+
+  .input-row input::-webkit-inner-spin-button,
+  .input-row input::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  .unit-badge {
+    padding: 0 14px;
+    font-size: 1rem;
+    color: var(--muted);
+    border-left: 1px solid var(--border);
+    height: 100%;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  /* ── Results ── */
+  .results-title {
+    font-size: 0.85rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+
+  .result-cell {
+    background: var(--bg);
+    padding: 16px 14px 12px;
+  }
+
+  .result-cell .r-label {
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .result-cell .r-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    line-height: 1;
+    color: var(--text);
+    transition: color 0.25s;
+  }
+
+  .result-cell .r-unit {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* accent colours per tab */
+  .panel-mtb  .r-value.lit { color: var(--tab-active-mtb); }
+  .panel-road .r-value.lit { color: var(--tab-active-road); }
+  .panel-rim  .r-value.lit { color: var(--tab-active-rim); }
+
+  /* ── Buttons ── */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn {
+    flex: 1;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 1rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn:hover { color: var(--text); border-color: var(--text); }
+
+  .btn-calc {
+    flex: 2;
+    color: var(--bg);
+    background: var(--accent);
+    border-color: var(--accent);
+    font-weight: 500;
+  }
+
+  .panel-road .btn-calc { background: var(--tab-active-road); border-color: var(--tab-active-road); }
+  .panel-rim  .btn-calc { background: var(--tab-active-rim);  border-color: var(--tab-active-rim); }
+
+  .btn-calc:hover { filter: brightness(1.15); color: var(--bg); }
+
+  /* ── Info box ── */
+  .info-box {
+    margin-top: 20px;
+    border-left: 2px solid var(--border);
+    padding: 10px 14px;
+    font-size: 0.85rem;
+  }
+
+  /* ── Footer ── */
+  footer {
+    margin-top: 40px;
+    font-size: 0.85rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  footer span { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Kiekot</h1>
+  <p>Rengas &amp; Vanne — Leveysoptimoija</p>
+  <p class="header-desc">Parhaan yhteensopivuuden kannalta vanteen sisäleveys on 50–65% renkaan ulkoleveydestä.</p>
+</header>
+
+<div class="card">
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active-mtb" onclick="switchTab('mtb', this)">MTB</button>
+    <button class="tab-btn" onclick="switchTab('road', this)">Road / Gravel</button>
+    <button class="tab-btn" onclick="switchTab('rim', this)">Vanteen mukaan</button>
+  </div>
+
+  <!-- ══ MTB Panel ══ -->
+  <div id="panel-mtb" class="panel panel-mtb visible">
+    <div class="input-group">
+      <label>Renkaan leveys</label>
+      <div class="input-row">
+        <input id="mtb-input" type="number" min="0" step="0.1" value="" placeholder="0.0">
+        <span class="unit-badge">tuumaa</span>
+      </div>
+    </div>
+
+    <p class="results-title">Optimivanteet (sisäleveys)</p>
+    <div class="result-grid">
+      <div class="result-cell">
+        <div class="r-label">Minimi (×0.5)</div>
+        <div class="r-value" id="mtb-r50">—</div>
+        <div class="r-unit">mm</div>
+      </div>
+      <div class="result-cell">
+        <div class="r-label">Maksimi (×0.65)</div>
+        <div class="r-value" id="mtb-r65">—</div>
+        <div class="r-unit">mm</div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-calc" onclick="calcMTB()">Laske</button>
+      <button class="btn" onclick="clearPanel('mtb')">Tyhjennä</button>
+    </div>
+
+    <div class="info-box">
+      Kaava: vanteen sisäleveys = renkaan leveys × 0.5 … 0.65<br>
+      Arvo pyöristetään lähimpään millimetriin.
+    </div>
+  </div>
+
+  <!-- ══ Road / Gravel Panel ══ -->
+  <div id="panel-road" class="panel panel-road">
+    <div class="input-group">
+      <label>Renkaan leveys</label>
+      <div class="input-row">
+        <input id="road-input" type="number" min="0" step="1" value="" placeholder="0">
+        <span class="unit-badge">mm</span>
+      </div>
+    </div>
+
+    <p class="results-title">Optimivanteet (sisäleveys)</p>
+    <div class="result-grid">
+      <div class="result-cell">
+        <div class="r-label">Minimi (×0.5)</div>
+        <div class="r-value" id="road-r50">—</div>
+        <div class="r-unit">mm</div>
+      </div>
+      <div class="result-cell">
+        <div class="r-label">Maksimi (×0.65)</div>
+        <div class="r-value" id="road-r65">—</div>
+        <div class="r-unit">mm</div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-calc" onclick="calcRoad()">Laske</button>
+      <button class="btn" onclick="clearPanel('road')">Tyhjennä</button>
+    </div>
+
+    <div class="info-box">
+      Kaava: vanteen sisäleveys = renkaan leveys × 0.5 … 0.65
+    </div>
+  </div>
+
+  <!-- ══ Rim Panel ══ -->
+  <div id="panel-rim" class="panel panel-rim">
+    <div class="input-group">
+      <label>Vanteen sisäleveys</label>
+      <div class="input-row">
+        <input id="rim-input" type="number" min="0" step="0.5" value="" placeholder="0">
+        <span class="unit-badge">mm</span>
+      </div>
+    </div>
+
+    <p class="results-title">Sopiva rengas (ulkoleveys)</p>
+    <div class="result-grid">
+      <div class="result-cell">
+        <div class="r-label">Kapein (÷0.65)</div>
+        <div class="r-value" id="rim-r-mm-min">—</div>
+        <div class="r-unit">mm</div>
+      </div>
+      <div class="result-cell">
+        <div class="r-label">Levein (÷0.5)</div>
+        <div class="r-value" id="rim-r-mm-max">—</div>
+        <div class="r-unit">mm</div>
+      </div>
+      <div class="result-cell">
+        <div class="r-label">Kapein</div>
+        <div class="r-value" id="rim-r-in-min">—</div>
+        <div class="r-unit">tuumaa</div>
+      </div>
+      <div class="result-cell">
+        <div class="r-label">Levein</div>
+        <div class="r-value" id="rim-r-in-max">—</div>
+        <div class="r-unit">tuumaa</div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-calc" onclick="calcRim()">Laske</button>
+      <button class="btn" onclick="clearPanel('rim')">Tyhjennä</button>
+    </div>
+
+    <div class="info-box">
+      Kaava: renkaan leveys = vanteen sisäleveys ÷ 0.5 … 0.65<br>
+      Tuuma-arvo ilmoitetaan kahden desimaalin tarkkuudella.
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span>TitaniumThumbs</span> — Happy Hoops!
+</footer>
+
+<script>
+  const INCH = 25.4;
+
+  /* ── Tab switching ── */
+  const tabMap = { mtb: 0, road: 1, rim: 2 };
+  function switchTab(name, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('visible'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.className = 'tab-btn');
+
+    document.getElementById('panel-' + name).classList.add('visible');
+    const classes = { mtb: 'active-mtb', road: 'active-road', rim: 'active-rim' };
+    btn.classList.add(classes[name]);
+  }
+
+  /* ── Helpers ── */
+  function fmt0(v) { return Math.round(v).toString(); }
+  function fmt2(v) { return v.toFixed(2); }
+
+  function setResult(id, val) {
+    const el = document.getElementById(id);
+    el.textContent = val;
+    el.classList.remove('lit');
+    // force reflow then add class for transition
+    void el.offsetWidth;
+    el.classList.add('lit');
+  }
+
+  /* ── MTB ── */
+  function calcMTB() {
+    const raw = parseFloat(document.getElementById('mtb-input').value);
+    if (isNaN(raw) || raw <= 0) { alert('Syötä renkaan leveys tuumina.'); return; }
+    const mm = raw * INCH;
+    setResult('mtb-r50', fmt0(0.5  * mm));
+    setResult('mtb-r65', fmt0(0.65 * mm));
+  }
+
+  /* ── Road / Gravel ── */
+  function calcRoad() {
+    const raw = parseFloat(document.getElementById('road-input').value);
+    if (isNaN(raw) || raw <= 0) { alert('Syötä renkaan leveys millimetreinä.'); return; }
+    setResult('road-r50', fmt0(0.5  * raw));
+    setResult('road-r65', fmt0(0.65 * raw));
+  }
+
+  /* ── Rim ── */
+  function calcRim() {
+    const raw = parseFloat(document.getElementById('rim-input').value);
+    if (isNaN(raw) || raw <= 0) { alert('Syötä vanteen sisäleveys millimetreinä.'); return; }
+    const mmMax = raw / 0.5;
+    const mmMin = raw / 0.65;
+    setResult('rim-r-mm-min',  fmt0(mmMin));
+    setResult('rim-r-mm-max',  fmt0(mmMax));
+    setResult('rim-r-in-min',  fmt2(mmMin / INCH));
+    setResult('rim-r-in-max',  fmt2(mmMax / INCH));
+  }
+
+  /* ── Clear ── */
+  function clearPanel(name) {
+    const ids = {
+      mtb:  ['mtb-input',  ['mtb-r50',  'mtb-r65']],
+      road: ['road-input', ['road-r50', 'road-r65']],
+      rim:  ['rim-input',  ['rim-r-mm-min', 'rim-r-mm-max', 'rim-r-in-min', 'rim-r-in-max']]
+    };
+    const [inputId, resultIds] = ids[name];
+    document.getElementById(inputId).value = '';
+    resultIds.forEach(id => {
+      const el = document.getElementById(id);
+      el.textContent = '—';
+      el.classList.remove('lit');
+    });
+  }
+</script>
+</body>
+</html>
